@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="nav">
+      <div class="brand"><div class="logo"></div><span>Smart Study Planner</span></div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+        <button class="tab" data-tab="tasks">Tasks</button>
+        <button class="tab" data-tab="calendar">Calendar</button>
+        <button class="tab" data-tab="stats">Stats</button>
+      </nav>
+      <div class="right">
+        <button id="addBtn" class="btn primary">+ New Task</button>
+        <button id="notifyBtn" class="btn" title="Enable reminders">🔔</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="dashboard" class="grid cols-3" role="tabpanel">
+      <div class="card">
+        <div class="head"><h3>Today</h3><span class="muted" id="todayStr"></span></div>
+        <div class="body">
+          <div class="kanban">
+            <div class="col">
+              <h4>High Priority</h4>
+              <div id="todayHigh" class="list"></div>
+            </div>
+            <div class="col">
+              <h4>Due Soon</h4>
+              <div id="todayDue" class="list"></div>
+            </div>
+            <div class="col">
+              <h4>Completed</h4>
+              <div id="todayDone" class="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Upcoming Timeline</h3><span class="muted">Next 12 days</span></div>
+        <div class="body">
+          <div id="timeline" class="timeline"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Focus (Pomodoro)</h3><span class="muted">25/5 cycle</span></div>
+        <div class="body">
+          <div class="pom">
+            <div class="ring" id="ring"><div class="ring-inner"><div id="pomTime" style="font:700 28px/1 monospace">25:00</div><small id="pomLabel" class="muted">Ready</small></div></div>
+            <div>
+              <div class="row">
+                <select id="pomTask" class="grow"></select>
+                <button id="pomStart" class="btn primary">Start</button>
+                <button id="pomReset" class="btn">Reset</button>
+              </div>
+              <p class="muted" style="margin:.75rem 0 0">Tip: pick one task, work 25 min, short break 5 min. Notifications will alert if enabled.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tasks" class="card" role="tabpanel" hidden>
+      <div class="head">
+        <h3>Tasks</h3>
+        <div class="search">
+          <input id="q" placeholder="Search by title, subject, note…" />
+          <select id="filterPri">
+            <option value="">All priorities</option>
+            <option>high</option>
+            <option>medium</option>
+            <option>low</option>
+          </select>
+          <select id="filterState">
+            <option value="">All</option>
+            <option value="open">Open</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="body">
+        <div id="taskList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="calendar" class="card" role="tabpanel" hidden>
+      <div class="head"><h3>Week View</h3><span class="muted" id="weekLabel"></span></div>
+      <div class="body">
+        <div id="week" class="week"></div>
+      </div>
+    </section>
+
+    <section id="stats" class="grid" role="tabpanel" hidden>
+      <div class="card">
+        <div class="head"><h3>Overview</h3></div>
+        <div class="body">
+          <div class="row">
+            <div class="pill">Total: <b id="stTotal" style="margin-left:.35rem"></b></div>
+            <div class="pill">Completed: <b id="stDone" style="margin-left:.35rem"></b></div>
+            <div class="pill">Open: <b id="stOpen" style="margin-left:.35rem"></b></div>
+            <div class="pill">Completion: <b id="stRate" style="margin-left:.35rem"></b></div>
+            <div class="pill">Streak: <b id="stStreak" style="margin-left:.35rem"></b> days</div>
+          </div>
+          <div style="margin:1rem 0">
+            <div class="progress" title="Overall progress"><span id="stBar"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Recently Completed</h3></div>
+        <div class="body"><div id="recent" class="list"></div></div>
+      </div>
+    </section>
+
+    <footer class="footer">Built with ❤️ using HTML, CSS, and JavaScript. Data saves to your browser.</footer>
+  </main>
+</div>
+
+<dialog id="taskDlg">
+  <form id="taskForm" method="dialog">
+    <div class="head"><h3 id="dlgTitle">New Task</h3><button class="btn" value="cancel" formnovalidate>✕</button></div>
+    <div class="body">
+      <div class="row">
+        <div class="grow">
+          <label>Title</label>
+          <input required name="title" placeholder="e.g., Revise Dynamic Programming" />
+        </div>
+        <div style="width:170px">
+          <label>Subject</label>
+          <input name="subject" placeholder="DSA / DBMS / Math" />
+        </div>
+      </div>
+      <div class="row">
+        <div style="width:210px">
+          <label>Due date & time</label>
+          <input type="datetime-local" name="due" required />
+        </div>
+        <div style="width:140px">
+          <label>Duration (min)</label>
+          <input type="number" name="dur" min="5" step="5" value="60" />
+        </div>
+        <div style="width:160px">
+          <label>Priority</label>
+          <select name="pri">
+            <option>high</option>
+            <option selected>medium</option>
+            <option>low</option>
+          </select>
+        </div>
+        <div style="width:200px">
+          <label>Reminder (min before)</label>
+          <input type="number" name="rem" min="0" step="5" value="15" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="grow">
+          <label>Notes</label>
+          <textarea name="notes" placeholder="Chapters: Greedy vs DP, practice LIS, knapsack 0/1"></textarea>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:.5rem">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button id="saveTask" class="btn primary" value="default">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script src="app2.js"></script>
+</body>
+</html>
